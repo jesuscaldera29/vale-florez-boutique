@@ -325,6 +325,7 @@ export function App() {
                     index={index}
                     isFavorite={favorites.includes(product.id)}
                     onToggleFavorite={toggleFavorite}
+                    onAddToBag={addToBag}
                     onSelect={setActiveProduct}
                   />
                 ))}
@@ -405,6 +406,7 @@ export function App() {
                     index={index}
                     isFavorite={favorites.includes(product.id)}
                     onToggleFavorite={toggleFavorite}
+                    onAddToBag={addToBag}
                     onSelect={setActiveProduct}
                   />
                 ))}
@@ -452,6 +454,7 @@ export function App() {
                     index={index}
                     isFavorite={true}
                     onToggleFavorite={toggleFavorite}
+                    onAddToBag={addToBag}
                     onSelect={setActiveProduct}
                   />
                 ))}
