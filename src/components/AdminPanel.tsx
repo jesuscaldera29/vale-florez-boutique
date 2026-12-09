@@ -646,10 +646,20 @@ export function AdminPanel({
                       <span className="text-xs text-[#6E655F]">· {order.createdAt}</span>
                     </div>
                     <p className="text-[14px] font-medium text-[#1C1917] mt-1">
+                      {order.customerName}
+                      {order.customerPhone ? ` · ${order.customerPhone}` : ''}
+                    </p>
+                    <p className="text-[13px] text-[#1C1917] mt-0.5">
                       {order.items
                         .map((i) => `${i.name} (${i.size}) x${i.quantity}`)
                         .join(', ')}
                     </p>
+                    {order.shipping && (
+                      <p className="text-[12px] text-[#6E655F] mt-1">
+                        {order.shipping.address} · Barrio {order.shipping.neighborhood} ·{' '}
+                        {order.shipping.city}, {order.shipping.department}
+                      </p>
+                    )}
                     <p className="text-[13.5px] font-semibold text-[#1C1917] mt-1">
                       Total: {formatCop(order.subtotalCop)}
                     </p>

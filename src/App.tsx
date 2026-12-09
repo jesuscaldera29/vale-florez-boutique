@@ -526,6 +526,7 @@ export function App() {
         onClose={() => setBagOpen(false)}
         onUpdateQty={updateBagQty}
         onRemoveItem={removeBagItem}
+        onClearBag={() => setBag([])}
         onExplore={() => handleNavigate('catalogo', 'Todas')}
       />
     </div>

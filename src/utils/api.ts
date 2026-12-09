@@ -1,4 +1,4 @@
-import { Product } from '../types';
+import { Product, ShippingDetails } from '../types';
 
 export interface CatalogResponse {
   configured: boolean;
@@ -11,6 +11,7 @@ export interface OrderRecord {
   id: string;
   customerName: string;
   customerPhone: string;
+  shipping?: ShippingDetails | null;
   items: {
     productId: string;
     name: string;
@@ -34,8 +35,7 @@ export async function fetchCatalog(): Promise<CatalogResponse | null> {
 }
 
 export async function submitOrder(payload: {
-  customerName?: string;
-  customerPhone?: string;
+  shipping: ShippingDetails;
   items: {
     productId: string;
     name: string;

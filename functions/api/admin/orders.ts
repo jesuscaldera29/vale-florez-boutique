@@ -10,6 +10,7 @@ interface OrderRow {
   customer_name: string | null;
   customer_phone: string | null;
   items_json: string;
+  shipping_json: string | null;
   subtotal_cop: number;
   status: string;
   created_at: string;
@@ -24,7 +25,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const { results } = await env.DB.prepare(
-    `SELECT id, customer_name, customer_phone, items_json, subtotal_cop, status, created_at
+    `SELECT id, customer_name, customer_phone, items_json, shipping_json, subtotal_cop, status, created_at
      FROM orders
      ORDER BY created_at DESC
      LIMIT 100`
@@ -32,16 +33,25 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 
   const orders = results.map((row) => {
     let items: unknown[] = [];
+    let shipping: unknown = null;
     try {
       items = JSON.parse(row.items_json) as unknown[];
     } catch {
       items = [];
+    }
+    if (row.shipping_json) {
+      try {
+        shipping = JSON.parse(row.shipping_json) as unknown;
+      } catch {
+        shipping = null;
+      }
     }
     return {
       id: row.id,
       customerName: row.customer_name || 'Cliente Web',
       customerPhone: row.customer_phone || '',
       items,
+      shipping,
       subtotalCop: row.subtotal_cop,
       status: row.status,
       createdAt: row.created_at,

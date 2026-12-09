@@ -27,3 +27,13 @@ export interface BagItem {
   size: string;
   quantity: number;
 }
+
+export interface ShippingDetails {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  department: string;
+  city: string;
+  neighborhood: string;
+  address: string;
+}
