@@ -40,12 +40,12 @@ export function ProductModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div
-        className="fixed inset-0 bg-[#1C1917]/35 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#1C1917]/35 backdrop-blur-[1.5px] animate-vf-backdrop"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-[#FBF8F3] rounded-t-2xl sm:rounded-2xl border border-[#EAE3D9] shadow-2xl">
+      <div className="relative z-10 w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-[#FBF8F3] rounded-t-2xl sm:rounded-2xl border border-[#EAE3D9] shadow-2xl animate-vf-modal">
         <button
           type="button"
           onClick={onClose}
@@ -123,15 +123,15 @@ export function ProductModal({
               <button
                 type="button"
                 onClick={handleAdd}
-                className="w-full py-3.5 rounded-lg bg-[#1C1917] text-[#FBF8F3] text-[13.5px] font-medium tracking-wide hover:bg-[#332E2A] transition-colors cursor-pointer"
+                className="w-full py-3.5 rounded-lg bg-[#1C1917] text-[#FBF8F3] text-[13.5px] font-medium tracking-wide hover:bg-[#332E2A] hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
-                {addedFeedback ? 'Agregado a tu bolsa' : 'Agregar a la bolsa'}
+                {addedFeedback ? '✓ Agregado a tu bolsa' : 'Agregar a la bolsa'}
               </button>
 
               <button
                 type="button"
                 onClick={() => onToggleFavorite(product.id)}
-                className="w-full py-3 rounded-lg border border-[#DDD3C5] text-[#1C1917] text-[13px] font-medium flex items-center justify-center gap-2 hover:border-[#1C1917] transition-colors cursor-pointer"
+                className="w-full py-3 rounded-lg border border-[#DDD3C5] text-[#1C1917] text-[13px] font-medium flex items-center justify-center gap-2 hover:border-[#1C1917] hover:bg-[#F3ECE2]/50 active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
                 <Heart
                   className={`w-4 h-4 ${

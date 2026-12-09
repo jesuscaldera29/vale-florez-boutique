@@ -15,7 +15,7 @@ export function Header({ bagCount, onOpenMenu, onOpenBag, onGoHome }: HeaderProp
           type="button"
           onClick={onOpenMenu}
           aria-label="Abrir menú"
-          className="p-2 -ml-2 text-[#1C1917] hover:opacity-70 transition-opacity cursor-pointer"
+          className="p-2 -ml-2 rounded-full text-[#1C1917] hover:bg-[#F3ECE2] active:scale-90 transition-all duration-200 cursor-pointer"
         >
           <Menu className="w-5 h-5" strokeWidth={1.5} />
         </button>
@@ -23,7 +23,7 @@ export function Header({ bagCount, onOpenMenu, onOpenBag, onGoHome }: HeaderProp
         <button
           type="button"
           onClick={onGoHome}
-          className="flex flex-col items-center text-center cursor-pointer group"
+          className="flex flex-col items-center text-center cursor-pointer active:scale-[0.97] transition-transform duration-200 group"
         >
           <span className="font-serif text-[26px] sm:text-[28px] font-medium tracking-tight text-[#1C1917] leading-none">
             Vale Florez
@@ -37,7 +37,7 @@ export function Header({ bagCount, onOpenMenu, onOpenBag, onGoHome }: HeaderProp
           type="button"
           onClick={onOpenBag}
           aria-label="Abrir bolsa de compras"
-          className="relative p-2 -mr-2 text-[#1C1917] hover:opacity-70 transition-opacity cursor-pointer"
+          className="relative p-2 -mr-2 rounded-full text-[#1C1917] hover:bg-[#F3ECE2] active:scale-90 transition-all duration-200 cursor-pointer"
         >
           <ShoppingBag className="w-5 h-5" strokeWidth={1.5} />
           {bagCount > 0 && (

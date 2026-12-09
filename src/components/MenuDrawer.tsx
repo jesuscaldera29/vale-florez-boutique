@@ -27,12 +27,12 @@ export function MenuDrawer({
   return (
     <div className="fixed inset-0 z-50 flex">
       <div
-        className="fixed inset-0 bg-[#1C1917]/30 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#1C1917]/30 backdrop-blur-[1.5px] animate-vf-backdrop"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 w-80 max-w-[85vw] bg-[#FBF8F3] h-full flex flex-col justify-between border-r border-[#EAE3D9] shadow-xl">
+      <aside className="relative z-10 w-80 max-w-[85vw] bg-[#FBF8F3] h-full flex flex-col justify-between border-r border-[#EAE3D9] shadow-xl animate-vf-drawer-left">
         <div className="p-6 overflow-y-auto">
           <div className="flex items-center justify-between pb-5 border-b border-[#EAE3D9]">
             <div>

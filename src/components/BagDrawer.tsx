@@ -71,12 +71,12 @@ export function BagDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div
-        className="fixed inset-0 bg-[#1C1917]/30 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#1C1917]/30 backdrop-blur-[1.5px] animate-vf-backdrop"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 w-96 max-w-[92vw] bg-[#FBF8F3] h-full flex flex-col border-l border-[#EAE3D9] shadow-xl">
+      <aside className="relative z-10 w-96 max-w-[92vw] bg-[#FBF8F3] h-full flex flex-col border-l border-[#EAE3D9] shadow-xl animate-vf-drawer-right">
         <div className="px-6 py-5 border-b border-[#EAE3D9] flex items-center justify-between">
           <div>
             <h2 className="font-serif text-2xl text-[#1C1917] leading-none">Tu bolsa</h2>
@@ -197,7 +197,7 @@ export function BagDrawer({
             <button
               type="button"
               onClick={handleRequestOrder}
-              className="mt-4 w-full py-3.5 rounded-lg bg-[#1C1917] text-[#FBF8F3] text-[13.5px] font-medium tracking-wide hover:bg-[#332E2A] transition-colors cursor-pointer"
+              className="mt-4 w-full py-3.5 rounded-lg bg-[#1C1917] text-[#FBF8F3] text-[13.5px] font-medium tracking-wide hover:bg-[#332E2A] hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] transition-all duration-200 cursor-pointer"
             >
               Confirmar pedido por WhatsApp
             </button>

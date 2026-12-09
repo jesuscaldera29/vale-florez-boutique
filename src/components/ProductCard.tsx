@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { Product } from '../types';
 import { formatCop, formatSizesLabel } from '../utils/format';
@@ -5,6 +6,7 @@ import { formatCop, formatSizesLabel } from '../utils/format';
 interface ProductCardProps {
   product: Product;
   isFavorite: boolean;
+  index?: number;
   onToggleFavorite: (productId: string) => void;
   onSelect: (product: Product) => void;
 }
@@ -12,41 +14,61 @@ interface ProductCardProps {
 export function ProductCard({
   product,
   isFavorite,
+  index = 0,
   onToggleFavorite,
   onSelect,
 }: ProductCardProps) {
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [heartPulse, setHeartPulse] = useState(false);
+
+  const handleHeartClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setHeartPulse(true);
+    onToggleFavorite(product.id);
+    setTimeout(() => setHeartPulse(false), 380);
+  };
+
   return (
-    <article className="group flex flex-col">
-      <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#F3ECE2]">
+    <article
+      className="group flex flex-col animate-vf-fade-up"
+      style={{ animationDelay: `${Math.min(index, 7) * 45}ms` }}
+    >
+      <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#F3ECE2] transition-all duration-300 group-hover:shadow-[0_14px_30px_-16px_rgba(28,25,23,0.22)]">
         <button
           type="button"
           onClick={() => onSelect(product)}
-          className="block w-full h-full cursor-pointer focus:outline-none"
+          className="block w-full h-full cursor-pointer focus:outline-none active:scale-[0.985] transition-transform duration-200"
           aria-label={`Ver detalles de ${product.name}`}
         >
           <img
             src={product.imageUrl}
             alt={product.name}
             loading="lazy"
-            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            onLoad={() => setImgLoaded(true)}
+            className={`w-full h-full object-cover object-top transition-all duration-700 ease-out group-hover:scale-[1.035] ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
           />
         </button>
 
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleFavorite(product.id);
-          }}
+          onClick={handleHeartClick}
           aria-label={
             isFavorite
               ? `Quitar ${product.name} de favoritos`
               : `Guardar ${product.name} en favoritos`
           }
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-[#FBF8F3]/85 backdrop-blur-xs flex items-center justify-center text-[#1C1917] hover:bg-[#FBF8F3] transition-colors cursor-pointer"
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full backdrop-blur-xs flex items-center justify-center transition-all duration-200 cursor-pointer active:scale-90 ${
+            isFavorite
+              ? 'bg-[#FBF8F3]/95 shadow-xs'
+              : 'bg-[#FBF8F3]/80 hover:bg-[#FBF8F3]'
+          }`}
         >
           <Heart
-            className={`w-4 h-4 transition-colors ${
+            className={`w-4 h-4 transition-colors duration-200 ${
+              heartPulse ? 'animate-vf-heart' : ''
+            } ${
               isFavorite ? 'fill-[#C99E9A] text-[#C99E9A]' : 'text-[#1C1917]'
             }`}
             strokeWidth={1.6}
@@ -57,9 +79,9 @@ export function ProductCard({
       <button
         type="button"
         onClick={() => onSelect(product)}
-        className="mt-2.5 text-left cursor-pointer focus:outline-none"
+        className="mt-2.5 text-left cursor-pointer focus:outline-none active:opacity-75 transition-opacity"
       >
-        <h3 className="text-[13.5px] sm:text-[14px] font-medium text-[#1C1917] leading-snug">
+        <h3 className="text-[13.5px] sm:text-[14px] font-medium text-[#1C1917] leading-snug group-hover:text-[#4A423C] transition-colors">
           {product.name}
         </h3>
         <p className="text-[13px] sm:text-[13.5px] font-semibold text-[#1C1917] mt-0.5">
