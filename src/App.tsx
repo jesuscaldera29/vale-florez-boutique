@@ -1,24 +1,70 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, Heart } from 'lucide-react';
 import { CATEGORIES, DEMO_PRODUCTS, HERO_BANNER_IMAGE } from './data/catalog';
 import { BagItem, Category, NavTab, Product } from './types';
+import { fetchCatalog } from './utils/api';
 import { Header } from './components/Header';
 import { MenuDrawer } from './components/MenuDrawer';
 import { ProductCard } from './components/ProductCard';
 import { ProductModal } from './components/ProductModal';
 import { BagDrawer } from './components/BagDrawer';
 import { BottomNav } from './components/BottomNav';
+import { AdminPanel } from './components/AdminPanel';
 
 const FAVORITES_KEY = 'vf_boutique_favorites_v1';
 const BAG_KEY = 'vf_boutique_bag_v1';
 
 export function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(() => {
+    return (
+      window.location.pathname === '/admin' || window.location.hash === '#admin'
+    );
+  });
+  const [products, setProducts] = useState<Product[]>(DEMO_PRODUCTS);
+  const [heroImageUrl, setHeroImageUrl] = useState<string>(HERO_BANNER_IMAGE);
+  const [whatsappNumber, setWhatsappNumber] = useState<string>('');
+  const [dbConfigured, setDbConfigured] = useState<boolean>(false);
+
   const [activeTab, setActiveTab] = useState<NavTab>('inicio');
   const [selectedCategory, setSelectedCategory] = useState<Category | 'Todas'>('Todas');
   const [searchQuery, setSearchQuery] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const [bagOpen, setBagOpen] = useState(false);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+
+  const refreshCatalog = useCallback(async () => {
+    const data = await fetchCatalog();
+    if (data && data.configured) {
+      setDbConfigured(true);
+      if (data.products.length > 0) {
+        setProducts(data.products);
+      }
+      if (data.heroImageUrl) {
+        setHeroImageUrl(data.heroImageUrl);
+      }
+      setWhatsappNumber(data.whatsappNumber || '');
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshCatalog();
+  }, [refreshCatalog]);
+
+  const openAdmin = () => {
+    setIsAdminRoute(true);
+    window.history.pushState(null, '', '#admin');
+    window.scrollTo({ top: 0 });
+  };
+
+  const exitAdmin = () => {
+    setIsAdminRoute(false);
+    if (window.location.pathname === '/admin') {
+      window.history.pushState(null, '', '/');
+    } else {
+      window.history.pushState(null, '', '#');
+    }
+    window.scrollTo({ top: 0 });
+  };
 
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -116,13 +162,13 @@ export function App() {
   };
 
   const homeProducts = useMemo(() => {
-    const arrivals = DEMO_PRODUCTS.filter((p) => p.isNewArrival);
+    const arrivals = products.filter((p) => p.isNewArrival);
     if (selectedCategory === 'Todas') return arrivals;
     return arrivals.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
+  }, [products, selectedCategory]);
 
   const catalogProducts = useMemo(() => {
-    return DEMO_PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesCategory =
         selectedCategory === 'Todas' || product.category === selectedCategory;
       const q = searchQuery.trim().toLowerCase();
@@ -132,12 +178,30 @@ export function App() {
         product.category.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
-  }, [selectedCategory, searchQuery]);
+  }, [products, selectedCategory, searchQuery]);
 
   const favoriteProducts = useMemo(
-    () => DEMO_PRODUCTS.filter((p) => favorites.includes(p.id)),
-    [favorites]
+    () => products.filter((p) => favorites.includes(p.id)),
+    [products, favorites]
   );
+
+  const hasDemoItems = useMemo(
+    () => products.some((p) => p.isDemo),
+    [products]
+  );
+
+  if (isAdminRoute) {
+    return (
+      <AdminPanel
+        products={products}
+        heroImageUrl={heroImageUrl}
+        whatsappNumber={whatsappNumber}
+        dbConfigured={dbConfigured}
+        onRefreshCatalog={refreshCatalog}
+        onExitAdmin={exitAdmin}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FBF8F3] text-[#1C1917] flex flex-col pb-24">
@@ -155,7 +219,7 @@ export function App() {
             <section className="pt-4 sm:pt-6">
               <div className="w-full rounded-2xl overflow-hidden bg-[#F3ECE2] aspect-[4/3] sm:aspect-[16/9] max-h-[500px]">
                 <img
-                  src={HERO_BANNER_IMAGE}
+                  src={heroImageUrl}
                   alt="Nueva colección Vale Florez Boutique"
                   className="w-full h-full object-cover object-top"
                 />
@@ -368,7 +432,8 @@ export function App() {
             «Tu estilo, tu esencia, tu mejor versión»
           </p>
           <p className="text-[11px] text-[#6E655F] mt-2">
-            Vale Florez Boutique · Catálogo inicial de demostración
+            Vale Florez Boutique
+            {hasDemoItems ? ' · Catálogo inicial de demostración' : ''}
           </p>
         </footer>
       </main>
@@ -382,8 +447,10 @@ export function App() {
 
       <MenuDrawer
         isOpen={menuOpen}
+        hasDemoItems={hasDemoItems}
         onClose={() => setMenuOpen(false)}
         onNavigate={handleNavigate}
+        onOpenAdmin={openAdmin}
       />
 
       <ProductModal
@@ -397,7 +464,8 @@ export function App() {
       <BagDrawer
         isOpen={bagOpen}
         items={bag}
-        products={DEMO_PRODUCTS}
+        products={products}
+        whatsappNumber={whatsappNumber}
         onClose={() => setBagOpen(false)}
         onUpdateQty={updateBagQty}
         onRemoveItem={removeBagItem}

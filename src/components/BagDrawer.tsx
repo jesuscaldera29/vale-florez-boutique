@@ -1,11 +1,13 @@
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { BagItem, Product } from '../types';
 import { formatCop } from '../utils/format';
+import { submitOrder } from '../utils/api';
 
 interface BagDrawerProps {
   isOpen: boolean;
   items: BagItem[];
   products: Product[];
+  whatsappNumber?: string;
   onClose: () => void;
   onUpdateQty: (productId: string, size: string, delta: number) => void;
   onRemoveItem: (productId: string, size: string) => void;
@@ -16,6 +18,7 @@ export function BagDrawer({
   isOpen,
   items,
   products,
+  whatsappNumber = '',
   onClose,
   onUpdateQty,
   onRemoveItem,
@@ -36,6 +39,17 @@ export function BagDrawer({
   );
 
   const handleRequestOrder = () => {
+    void submitOrder({
+      items: detailedItems.map((entry) => ({
+        productId: entry.product.id,
+        name: entry.product.name,
+        size: entry.size,
+        quantity: entry.quantity,
+        priceCop: entry.product.priceCop,
+      })),
+      subtotalCop: subtotal,
+    });
+
     const lines = detailedItems.map(
       (entry) =>
         `• ${entry.product.name} (Talla ${entry.size}) x${entry.quantity} — ${formatCop(
@@ -47,7 +61,11 @@ export function BagDrawer({
         '\n'
       )}\n\nSubtotal: ${formatCop(subtotal)}`
     );
-    window.open(`https://wa.me/?text=${message}`, '_blank', 'noopener,noreferrer');
+    const cleanPhone = whatsappNumber.replace(/[^\d]/g, '');
+    const waUrl = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${message}`
+      : `https://wa.me/?text=${message}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (

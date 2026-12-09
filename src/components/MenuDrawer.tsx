@@ -4,11 +4,19 @@ import { Category, NavTab } from '../types';
 
 interface MenuDrawerProps {
   isOpen: boolean;
+  hasDemoItems: boolean;
   onClose: () => void;
   onNavigate: (tab: NavTab, category?: Category | 'Todas') => void;
+  onOpenAdmin: () => void;
 }
 
-export function MenuDrawer({ isOpen, onClose, onNavigate }: MenuDrawerProps) {
+export function MenuDrawer({
+  isOpen,
+  hasDemoItems,
+  onClose,
+  onNavigate,
+  onOpenAdmin,
+}: MenuDrawerProps) {
   if (!isOpen) return null;
 
   const handleLink = (tab: NavTab, category?: Category | 'Todas') => {
@@ -92,21 +100,33 @@ export function MenuDrawer({ isOpen, onClose, onNavigate }: MenuDrawerProps) {
             </div>
           </div>
 
-          <div className="mt-8 p-4 rounded-xl bg-[#F3ECE2] border border-[#E8DFD3]">
-            <p className="text-[11px] tracking-[0.15em] uppercase font-medium text-[#1C1917]">
-              Catálogo de demostración
-            </p>
-            <p className="text-xs text-[#6E655F] mt-1.5 leading-relaxed">
-              Prendas y fotografías editoriales de muestra para presentación visual. Listo para
-              conectar con el panel administrativo y sustituir por las fotos reales.
-            </p>
-          </div>
+          {hasDemoItems && (
+            <div className="mt-8 p-4 rounded-xl bg-[#F3ECE2] border border-[#E8DFD3]">
+              <p className="text-[11px] tracking-[0.15em] uppercase font-medium text-[#1C1917]">
+                Catálogo de demostración
+              </p>
+              <p className="text-xs text-[#6E655F] mt-1.5 leading-relaxed">
+                Prendas y fotografías editoriales de muestra para presentación visual.
+                Puedes sustituirlas desde el panel administrativo.
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="p-6 border-t border-[#EAE3D9]">
+        <div className="p-6 border-t border-[#EAE3D9] space-y-2">
           <p className="font-serif italic text-sm text-[#6E655F]">
             «Tu estilo, tu esencia, tu mejor versión»
           </p>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenAdmin();
+            }}
+            className="text-[11.5px] text-[#6E655F] underline underline-offset-4 hover:text-[#1C1917] cursor-pointer"
+          >
+            Panel administrativo
+          </button>
         </div>
       </aside>
     </div>
