@@ -2,14 +2,11 @@ name = "vale-florez-boutique"
 compatibility_date = "2025-02-01"
 pages_build_output_dir = "dist"
 
-# Vincula tu base de datos D1 y bucket R2 en Cloudflare Dashboard
-# o descomenta y coloca tus IDs reales después de crearlos con wrangler:
-#
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "vale-florez-db"
-# database_id = "TU_DATABASE_ID"
-#
-# [[r2_buckets]]
-# binding = "BUCKET"
-# bucket_name = "vale-florez-media"
+[[d1_databases]]
+binding = "DB"
+database_name = "vale-florez-db"
+database_id = "858acee9-e4f0-4c14-8149-f3d469dbeef6"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "vale-florez-media"
