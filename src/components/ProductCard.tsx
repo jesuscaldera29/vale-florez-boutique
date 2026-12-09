@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Heart, ShoppingBag } from 'lucide-react';
+import { Check, ChevronDown, Heart, ShoppingBag, X } from 'lucide-react';
 import { Product } from '../types';
 import { formatCop, formatSizesLabel } from '../utils/format';
 
@@ -22,7 +22,9 @@ export function ProductCard({
 }: ProductCardProps) {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [heartPulse, setHeartPulse] = useState(false);
-  const [justAdded, setJustAdded] = useState(false);
+  const [pickingSize, setPickingSize] = useState(false);
+  const [addedSize, setAddedSize] = useState<string | null>(null);
+  const [specsOpen, setSpecsOpen] = useState(false);
 
   const handleHeartClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -31,12 +33,24 @@ export function ProductCard({
     setTimeout(() => setHeartPulse(false), 380);
   };
 
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  const handleBagButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const defaultSize = product.sizes[0] ?? 'Única';
-    onAddToBag(product.id, defaultSize);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1400);
+    if (product.sizes.length <= 1) {
+      const size = product.sizes[0] ?? 'Única';
+      onAddToBag(product.id, size);
+      setAddedSize(size);
+      setTimeout(() => setAddedSize(null), 1600);
+      return;
+    }
+    setPickingSize((prev) => !prev);
+  };
+
+  const handleChooseSize = (e: React.MouseEvent, size: string) => {
+    e.stopPropagation();
+    onAddToBag(product.id, size);
+    setPickingSize(false);
+    setAddedSize(size);
+    setTimeout(() => setAddedSize(null), 1600);
   };
 
   return (
@@ -105,27 +119,100 @@ export function ProductCard({
         </button>
       </div>
 
-      <button
-        type="button"
-        onClick={handleQuickAdd}
-        className={`mt-3 w-full py-2 px-3 rounded-lg text-[12px] font-medium tracking-wide border transition-all duration-200 active:scale-[0.97] cursor-pointer flex items-center justify-center gap-1.5 ${
-          justAdded
-            ? 'bg-[#1C1917] text-[#FBF8F3] border-[#1C1917]'
-            : 'bg-transparent text-[#1C1917] border-[#1C1917]/30 hover:bg-[#1C1917] hover:text-[#FBF8F3] hover:border-[#1C1917]'
-        }`}
-      >
-        {justAdded ? (
-          <>
-            <Check className="w-3.5 h-3.5" strokeWidth={2} />
-            Agregado
-          </>
+      <div className="mt-2.5 space-y-2">
+        {pickingSize ? (
+          <div className="p-2.5 rounded-lg bg-[#F3ECE2]/85 border border-[#E2D8CA] animate-vf-fade-up">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[11px] font-medium text-[#1C1917]">
+                Elige tu talla
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPickingSize(false);
+                }}
+                aria-label="Cancelar selección de talla"
+                className="p-0.5 text-[#6E655F] hover:text-[#1C1917] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {product.sizes.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={(e) => handleChooseSize(e, size)}
+                  className="flex-1 min-w-[36px] py-1.5 px-2 rounded-md bg-[#FBF8F3] border border-[#D8CEBF] text-[11.5px] font-medium text-[#1C1917] hover:bg-[#1C1917] hover:text-[#FBF8F3] hover:border-[#1C1917] active:scale-95 transition-all duration-150 cursor-pointer"
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : (
-          <>
-            <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.6} />
-            Agregar a la bolsa
-          </>
+          <button
+            type="button"
+            onClick={handleBagButtonClick}
+            className={`w-full py-2 px-3 rounded-lg text-[12px] font-medium tracking-wide border transition-all duration-200 active:scale-[0.97] cursor-pointer flex items-center justify-center gap-1.5 ${
+              addedSize
+                ? 'bg-[#1C1917] text-[#FBF8F3] border-[#1C1917]'
+                : 'bg-transparent text-[#1C1917] border-[#1C1917]/30 hover:bg-[#1C1917] hover:text-[#FBF8F3] hover:border-[#1C1917]'
+            }`}
+          >
+            {addedSize ? (
+              <>
+                <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                Talla {addedSize} agregada
+              </>
+            ) : (
+              <>
+                <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.6} />
+                Agregar a la bolsa
+              </>
+            )}
+          </button>
         )}
-      </button>
+
+        <div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSpecsOpen((prev) => !prev);
+            }}
+            aria-expanded={specsOpen}
+            className="w-full py-1 px-1 flex items-center justify-between text-[11.5px] text-[#6E655F] hover:text-[#1C1917] transition-colors cursor-pointer"
+          >
+            <span>Especificaciones</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                specsOpen ? 'rotate-180' : ''
+              }`}
+              strokeWidth={1.6}
+            />
+          </button>
+
+          {specsOpen && (
+            <div className="mt-1 p-2.5 rounded-lg bg-[#F3ECE2]/60 border border-[#E8DFD3] text-[11px] text-[#6E655F] space-y-1.5 leading-relaxed animate-vf-fade-up">
+              <p>
+                <span className="font-medium text-[#1C1917]">Categoría:</span>{' '}
+                {product.category}
+              </p>
+              {product.fabric && (
+                <p>
+                  <span className="font-medium text-[#1C1917]">Material:</span>{' '}
+                  {product.fabric}
+                </p>
+              )}
+              {product.description && (
+                <p className="text-[#6E655F]">{product.description}</p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </article>
   );
 }
